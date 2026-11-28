@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Go build outputs
+backend/bin/
+*.exe
+*.test
+*.out
+coverage.txt

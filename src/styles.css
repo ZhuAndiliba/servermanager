@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-vue/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * .6);
+  --radius-md: calc(var(--radius) * .8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: dark;
+  --background: #090e1a;
+  --foreground: #edf2fc;
+  --card: #101829;
+  --popover: #121d30;
+  --primary: #a5bfff;
+  --primary-foreground: #0b1532;
+  --secondary: #1b2b49;
+  --muted: #142035;
+  --muted-foreground: #a5b1ca;
+  --accent: #1a2a46;
+  --destructive: #ffa6a6;
+  --border: #25334e;
+  --input: #344564;
+  --ring: #a5bfff;
+  --radius: .65rem;
+  --surface-rail: #0c1321;
+  --ink-quiet: #8797b6;
+  --mark: #608eff;
+  --track: #203256;
+  --tone-good: #6be4b0;
+  --tone-warning: #ffcb7c;
+  --tone-fault: #ffa2ae;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  button:not(:disabled), summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: #294881; color: #fff; }
+}
+
+@layer components {
+  .ops-panel { @apply min-w-0 rounded-xl border bg-card; }
+  .ops-field { @apply rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground; }
+  .ops-log { @apply overflow-x-auto rounded-lg border bg-background px-4 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-muted-foreground; }
+  .ops-table { @apply w-full border-collapse text-left text-sm; }
+  .ops-table th { @apply bg-muted/75 text-xs font-medium text-muted-foreground; }
+  .ops-table th, .ops-table td { @apply border-b px-4 py-3; }
+  .ops-table tbody tr:last-child td { @apply border-b-0; }
+  .ops-table tbody tr:hover { @apply bg-muted/45; }
+  .eyebrow { @apply font-mono text-[.65rem] font-medium tracking-[.18em] uppercase text-primary; }
+  .text-subtle { color: var(--ink-quiet); }
+  .ops-icon { @apply inline-grid size-10 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/8 text-primary; }
+  .ops-chip { @apply inline-flex w-fit items-center gap-1.5 rounded-md border border-border bg-muted/70 px-2 py-1 text-xs font-medium text-muted-foreground; }
+  .ops-chip[data-tone='good'] { color: var(--tone-good); border-color: #275245; background: #142e2a; }
+  .ops-chip[data-tone='warning'] { color: var(--tone-warning); border-color: #614c35; background: #31271e; }
+  .ops-chip[data-tone='fault'] { color: var(--tone-fault); border-color: #64404d; background: #331e29; }
+  .ops-nav { @apply flex min-h-10 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground; }
+  .ops-nav[aria-current='page'] { @apply border-primary/20 bg-primary/10 font-medium text-primary; }
+  .ops-link { @apply text-primary underline-offset-4 hover:underline; }
+  .ops-page { @apply mx-auto w-full max-w-[120rem] px-3 py-3 sm:px-5 sm:py-4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
