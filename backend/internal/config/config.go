@@ -6,7 +6,6 @@ import "os"
 type Config struct {
 	Addr          string
 	DatabaseURL   string
-	AgentToken    string
 	ClaudeBin     string
 	ClaudeWorkdir string
 }
@@ -14,9 +13,8 @@ type Config struct {
 // Load reads configuration from environment variables with local dev defaults.
 func Load() Config {
 	return Config{
-		Addr:          envOr("SERVERD_ADDR", ":8080"),
+		Addr:          envOr("SERVERD_ADDR", "127.0.0.1:8080"),
 		DatabaseURL:   envOr("DATABASE_URL", "postgres://servermanager:servermanager@127.0.0.1:5432/servermanager?sslmode=disable"),
-		AgentToken:    envOr("AGENT_TOKEN", "dev-agent-token-change-me"),
 		ClaudeBin:     envOr("CLAUDE_BIN", "claude"),
 		ClaudeWorkdir: envOr("CLAUDE_WORKDIR", "."),
 	}

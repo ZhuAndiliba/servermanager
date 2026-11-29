@@ -4,12 +4,15 @@ import (
 	"encoding/json"
 	"net/http"
 	"time"
+
+	"servermanager/backend/internal/telemetry"
 )
 
 // NewRouter builds the HTTP handler for serverd.
-func NewRouter() http.Handler {
+func NewRouter(store telemetry.Store) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", handleHealth)
+	mux.HandleFunc("POST /api/v1/agents/{serverID}/samples", recordSample(store))
 	return mux
 }
 

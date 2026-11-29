@@ -128,11 +128,13 @@ bun run dev
 
 ### 2. 启动本地数据库与后端骨架
 
+**当前可用：** [登记测试机、用 Linux 只读探针上报指标到 PostgreSQL](backend/README.md)。探针采集 CPU、内存和根文件系统用量；前端尚未接入真实读数。
+
 1. 复制环境变量配置：
    ```bash
    cp .env.example .env
    ```
-2. 启动 PostgreSQL 16（会自动执行 `backend/migrations/001_init.sql`）：
+2. 启动 PostgreSQL 16（新卷会自动执行所有初始化 SQL；已有卷的升级方式见后端说明）：
    ```bash
    docker compose up -d
    ```
@@ -142,11 +144,7 @@ bun run dev
    go run ./cmd/serverd
    ```
    健康检查：`curl http://127.0.0.1:8080/healthz`
-4. 启动只读探针 `agent` 骨架：
-   ```bash
-   cd backend
-   go run ./cmd/agent -server http://127.0.0.1:8080 -id local-host
-   ```
+4. 按 [后端说明](backend/README.md#在-ubuntu--debian-运行探针) 在 Ubuntu / Debian 上运行只读探针 `agent`。
 
 ---
 
@@ -158,7 +156,7 @@ bun run dev
   - 完成 Go 控制端/探针目录骨架、PostgreSQL 核心表结构与 Docker 开发编排
 - [ ] **Phase 1 · 探针与真实只读监控闭环**
   - 接入 PostgreSQL（`pgx`）与真实 REST / SSE 接口
-  - 实现 Linux/macOS 探针真实 CPU、内存、磁盘、网络指标采集与心跳超时判定
+  - 已实现 Linux 探针的 CPU、内存、根文件系统采集与认证上报；网络采样与心跳超时展示待接入
   - 将前端首页与单机概览从演示数据切换至真实后端
 - [ ] **Phase 2 · 主服务器 Claude 桥接与跨端会话同步**
   - 在 `serverd` 桥接主服务器本地 Claude CLI（SSE 流式输出 + `--resume` 续聊）
