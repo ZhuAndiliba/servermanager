@@ -2,7 +2,17 @@
 
 已实现的是**登记 → Linux 探针只读采样 → 单机凭据鉴权 → PostgreSQL 入库并更新时间**。前端仍使用演示数据。
 
-## 本地试跑
+## Linux 一键试跑
+
+用一台 Ubuntu / Debian 测试机即可。需要 Linux `amd64` 或 `arm64`、`curl` 和本机 Docker Engine 28+；以能访问 Docker 的普通用户运行，不用安装 Go、Git 或 PostgreSQL 客户端。
+
+```sh
+curl -fsSLo nexus-trial.sh https://github.com/ZhuAndiliba/servermanager/releases/download/probe-trial-v0.1.0/nexus-trial.sh && bash nexus-trial.sh
+```
+
+脚本从固定试跑版本下载对应架构的二进制并检查 SHA-256。它以临时容器启动 PostgreSQL，在本机运行控制端和只读探针，等两条真实采样入库后显示最新 CPU、内存、根文件系统用量和心跳。数据库和控制端仅绑定回环地址。不装常驻服务，不连接真实服务器，不改变现有数据库。退出时清理本次的进程、容器、临时数据库和令牌；首次拉取的 Docker 镜像会保留。
+
+## 从源码运行
 
 需要 Go 1.23+、PostgreSQL 16。以下命令从仓库根目录运行。Compose 的数据库密码只适用于本地开发。控制端直接读取进程环境，不会自动加载 `.env`；要覆盖默认值请先 `export DATABASE_URL=...`。
 

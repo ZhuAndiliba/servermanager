@@ -128,7 +128,7 @@ bun run dev
 
 ### 2. 启动本地数据库与后端骨架
 
-**当前可用：** [登记测试机、用 Linux 只读探针上报指标到 PostgreSQL](backend/README.md)。探针采集 CPU、内存和根文件系统用量；前端尚未接入真实读数。
+**当前可用：** [Linux 一键试跑](backend/README.md#linux-一键试跑)可验证只读探针采集 CPU、内存和根文件系统，并真实上报到 PostgreSQL；无需在测试机安装 Go。前端尚未接入真实读数。
 
 1. 复制环境变量配置：
    ```bash
