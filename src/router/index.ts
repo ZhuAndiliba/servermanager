@@ -6,6 +6,7 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'servers', component: ServerList },
+    { path: '/plugins', name: 'plugins', component: () => import('@/views/PluginCenter.vue') },
     { path: '/alerts', name: 'alerts', component: ServerList },
     { path: '/services', name: 'service-list', component: () => import('@/views/ServiceInventory.vue') },
     { path: '/services/:serviceId', name: 'service-detail', component: () => import('@/views/ServiceInventory.vue') },

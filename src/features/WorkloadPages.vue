@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { servicesOnHost } from '@/mocks/serviceCatalog'
+import { isEnabled } from '@/composables/usePlugins'
 import { hasDomain } from '@/mocks/domains'
 import {
   PhArrowLeft, PhArrowUpRight, PhArrowsClockwise, PhCaretRight, PhCheckCircle, PhCube,
@@ -22,9 +23,9 @@ const emit = defineEmits<{ navigate: [section: Section] }>()
 const { request } = useDemoOperations()
 
 const pages = {
-  services: { name: '系统服务', code: 'SYSTEMD', object: '服务单元', metadata: '开机启用', time: '状态变更', icon: PhTerminalWindow, description: '查看本机 systemd 单元的运行状态、开机启用设置和日志。' },
-  docker: { name: 'Docker', code: 'CONTAINERS', object: '容器', metadata: '宿主监听', time: '状态变更', icon: PhCube, description: '查看本机容器的镜像、端口映射和退出原因。' },
-  sites: { name: '网站与 Nginx', code: 'REVERSE PROXY', object: '站点', metadata: '代理上游', time: '健康检查', icon: PhGlobe, description: '从站点响应追踪到代理上游，预览并检查 Nginx 配置差异。' },
+  services: { name: '系统服务', object: '服务单元', metadata: '开机启用', time: '状态变更', icon: PhTerminalWindow, description: '查看本机 systemd 单元的运行状态、开机启用设置和日志。' },
+  docker: { name: 'Docker', object: '容器', metadata: '宿主监听', time: '状态变更', icon: PhCube, description: '查看本机容器的镜像、端口映射和退出原因。' },
+  sites: { name: '网站与 Nginx', object: '站点', metadata: '代理上游', time: '健康检查', icon: PhGlobe, description: '从站点响应追踪到代理上游，预览并检查 Nginx 配置差异。' },
 }
 
 const currentSection = computed<WorkloadSection | null>(() => {
@@ -46,8 +47,8 @@ const hasDiff = computed(() => Boolean(preset.value && preset.value.line !== cur
 const reloadDisabled = computed(() => Boolean(blocked.value) || !nginxActive.value || !site.value?.check?.ok || !hasDiff.value)
 
 const tones = {
-  ok: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
-  error: 'border-rose-500/25 bg-rose-500/10 text-rose-300',
+  ok: 'border-healthy/25 bg-healthy/10 text-healthy',
+  error: 'border-fault/25 bg-fault/10 text-fault',
   idle: 'border-border bg-muted/40 text-muted-foreground',
 }
 
@@ -201,7 +202,6 @@ function requestReload() {
       <div class="flex min-w-0 items-center gap-3">
         <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary"><component :is="page.icon" class="size-5" aria-hidden="true" /></span>
         <div class="min-w-0">
-          <p class="eyebrow">{{ page.code }}</p>
           <h2 id="section-title" class="mt-0.5 text-xl font-semibold tracking-tight">{{ page.name }}</h2>
         </div>
       </div>
@@ -209,10 +209,10 @@ function requestReload() {
       <p class="w-full text-sm text-muted-foreground">{{ page.description }}</p>
     </header>
 
-    <div v-if="blocked" id="workload-readonly" class="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-      <PhWarningCircle class="mt-0.5 size-5 shrink-0 text-amber-300" aria-hidden="true" />
+    <div v-if="blocked" id="workload-readonly" class="flex gap-3 rounded-xl border border-caution/30 bg-caution/10 p-3 text-sm">
+      <PhWarningCircle class="mt-0.5 size-5 shrink-0 text-caution" aria-hidden="true" />
       <div>
-        <p class="font-medium text-amber-200">仅供查看 · {{ blocked }}</p>
+        <p class="font-medium text-caution">仅供查看 · {{ blocked }}</p>
         <p class="mt-0.5 text-muted-foreground">以下仅为预置快照，不代表当前状态。探针最后上报 {{ host.observedAt }} UTC；已禁用管理变更。</p>
       </div>
     </div>
@@ -267,7 +267,7 @@ function requestReload() {
           <div class="min-w-0">
             <h3 id="workload-detail-heading" class="text-sm font-semibold">{{ selection.heading }}</h3>
             <p class="mt-1 font-mono text-xs break-all text-primary">{{ selection.id }}</p>
-            <RouterLink v-if="currentSection === 'sites' && hasDomain(selection.id)" class="ops-link text-xs" :to="{ name: 'domain-detail', params: { domainId: selection.id } }">查看域名、DNS 与到期信息 <PhArrowUpRight class="inline" aria-hidden="true" /></RouterLink>
+            <RouterLink v-if="currentSection === 'sites' && isEnabled('domains') && hasDomain(selection.id)" class="ops-link text-xs" :to="{ name: 'domain-detail', params: { domainId: selection.id } }">查看域名、DNS 与到期信息 <PhArrowUpRight class="inline" aria-hidden="true" /></RouterLink>
             <p v-if="ownerServices.length" class="mt-1 text-xs text-muted-foreground">所属服务：<RouterLink v-for="owner in ownerServices" :key="owner.id" :to="{ name: 'service-detail', params: { serviceId: owner.id } }" class="ops-link mr-2">{{ owner.name }}</RouterLink></p>
           </div>
           <Badge variant="outline" class="rounded-full" :class="tones[selection.status.tone]">{{ selection.status.label }}</Badge>
@@ -290,16 +290,16 @@ function requestReload() {
         </div>
         <div v-else-if="currentSection === 'docker'" class="flex flex-wrap items-center gap-2 border-t p-4">
           <Button type="button" size="sm" class="rounded-md" :aria-describedby="blocked ? 'workload-readonly' : undefined" :disabled="Boolean(blocked)" @click="requestContainerRestart"><PhArrowsClockwise aria-hidden="true" /> 模拟重启</Button>
-          <Button v-if="containerSite" type="button" variant="ghost" size="sm" class="rounded-md text-primary" @click="openSite"><PhArrowLeft aria-hidden="true" /> 查看关联站点</Button>
+          <Button v-if="containerSite && isEnabled('websites')" type="button" variant="ghost" size="sm" class="rounded-md text-primary" @click="openSite"><PhArrowLeft aria-hidden="true" /> 查看关联站点</Button>
         </div>
         <div v-else-if="site" class="border-t p-4">
           <p class="mb-2 text-xs text-muted-foreground">代理上游</p>
           <div class="flex flex-wrap items-center gap-2 rounded-lg border bg-background/60 px-3 py-2">
             <span class="text-xs text-muted-foreground">Nginx</span><PhCaretRight class="size-3 text-muted-foreground" aria-hidden="true" />
             <code class="text-xs break-all">{{ site.upstream }}</code>
-            <Button v-if="siteContainer" type="button" variant="link" size="sm" class="h-auto max-w-full p-0 font-mono" :aria-label="`转到 Docker 容器 ${siteContainer.id}`" @click="openContainer"><PhArrowUpRight aria-hidden="true" /> {{ siteContainer.id }}</Button>
+            <Button v-if="siteContainer && isEnabled('docker')" type="button" variant="link" size="sm" class="h-auto max-w-full p-0 font-mono" :aria-label="`转到 Docker 容器 ${siteContainer.id}`" @click="openContainer"><PhArrowUpRight aria-hidden="true" /> {{ siteContainer.id }}</Button>
           </div>
-          <p v-if="selection.status.label === 'HTTP 502'" class="mt-2 text-xs text-rose-300">上游容器已退出。可进入 Docker 查看日志并模拟重启。</p>
+          <p v-if="selection.status.label === 'HTTP 502' && isEnabled('docker')" class="mt-2 text-xs text-fault">上游容器已退出。可进入 Docker 查看日志并模拟重启。</p>
         </div>
       </section>
 
@@ -312,7 +312,7 @@ function requestReload() {
           <ul class="ops-log min-h-32 space-y-2 rounded-lg p-3 font-mono text-xs leading-relaxed" :aria-label="`${selection.id} 日志`">
             <li v-for="(log, index) in selection.logs.slice(-8)" :key="index" class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <time class="text-muted-foreground">{{ log.time }}</time>
-              <span class="font-semibold" :class="log.level === 'ERROR' ? 'text-rose-300' : log.level === 'WARN' ? 'text-amber-300' : 'text-primary'">{{ log.level }}</span>
+              <span class="font-semibold" :class="log.level === 'ERROR' ? 'text-fault' : log.level === 'WARN' ? 'text-caution' : 'text-primary'">{{ log.level }}</span>
               <span class="min-w-0 basis-full whitespace-pre-wrap [overflow-wrap:anywhere]">{{ log.message }}</span>
             </li>
           </ul>
@@ -342,8 +342,8 @@ function requestReload() {
             <option v-for="choice in nginxPresets" :key="choice.id" :value="choice.id">{{ choice.label }}</option>
           </select>
           <div v-if="hasDiff" aria-label="预设配置差异" class="overflow-x-auto rounded-lg border font-mono text-xs">
-            <div class="min-w-max bg-rose-500/10 px-3 py-1.5 text-rose-300"><span class="select-none" aria-hidden="true">− </span><span class="sr-only">删除：</span>{{ currentDirective }}</div>
-            <div class="min-w-max bg-emerald-500/10 px-3 py-1.5 text-emerald-300"><span class="select-none" aria-hidden="true">+ </span><span class="sr-only">新增：</span>{{ preset.line }}</div>
+            <div class="min-w-max bg-fault/10 px-3 py-1.5 text-fault"><span class="select-none" aria-hidden="true">− </span><span class="sr-only">删除：</span>{{ currentDirective }}</div>
+            <div class="min-w-max bg-healthy/10 px-3 py-1.5 text-healthy"><span class="select-none" aria-hidden="true">+ </span><span class="sr-only">新增：</span>{{ preset.line }}</div>
           </div>
           <p v-else class="rounded-lg border bg-background/60 p-2.5 text-xs text-muted-foreground">选择的预设与当前配置一致，没有可重载的差异。</p>
           <div class="flex flex-wrap gap-2">
@@ -351,11 +351,11 @@ function requestReload() {
             <Button type="button" size="sm" class="rounded-md" :disabled="reloadDisabled" :aria-describedby="blocked ? 'workload-readonly' : 'nginx-check-note'" @click="requestReload"><PhArrowsClockwise aria-hidden="true" /> 确认重载</Button>
           </div>
           <div id="nginx-check-note" class="text-xs" aria-live="polite">
-            <p v-if="site.check" class="flex gap-1.5" :class="site.check.ok ? 'text-emerald-300' : 'text-rose-300'">
+            <p v-if="site.check" class="flex gap-1.5" :class="site.check.ok ? 'text-healthy' : 'text-fault'">
               <PhCheckCircle v-if="site.check.ok" class="size-4 shrink-0" aria-hidden="true" /><PhWarningCircle v-else class="size-4 shrink-0" aria-hidden="true" />{{ site.check.message }}
             </p>
             <p v-else-if="hasDiff" class="text-muted-foreground">选择预设后，先通过模拟语法检查，再确认重载。</p>
-            <p v-if="!nginxActive" class="mt-1 text-amber-300">Nginx 未运行，不能重载。</p>
+            <p v-if="!nginxActive" class="mt-1 text-caution">Nginx 未运行，不能重载。</p>
             <p v-else-if="blocked" class="mt-1 text-muted-foreground">可在本地预览和检查；管理连接不可用，不能重载。</p>
           </div>
         </div>

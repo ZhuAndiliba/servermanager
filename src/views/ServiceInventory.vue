@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PluginLink from '@/components/PluginLink.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { createReusableTemplate } from '@vueuse/core'
@@ -51,7 +52,7 @@ const [DefineInstances, InstanceTable] = createReusableTemplate<{ service: Servi
         <dl class="facts">
           <div><dt>环境 / 部署区域</dt><dd>{{ service.environment }} · {{ regions(service) }}</dd></div>
           <div><dt>实例汇总</dt><dd><span class="ops-chip" :data-tone="stateTone[service.state]">{{ serviceStateLabels[service.state] }}</span><span class="subline">运行 {{ service.running }} · 停止 {{ service.stopped }} · 未知 {{ service.unknown }}</span></dd></div>
-          <div><dt>登记入口</dt><dd class="break-all font-mono"><RouterLink v-if="service.entry.siteId && hasDomain(service.entry.siteId)" class="ops-link" :to="{ name: 'domain-detail', params: { domainId: service.entry.siteId } }">{{ service.entry.siteId }}</RouterLink><span v-else>{{ service.entry.siteId ?? '未登记' }}</span></dd></div>
+          <div><dt>登记入口</dt><dd class="break-all font-mono"><PluginLink plugin="domains" v-if="service.entry.siteId && hasDomain(service.entry.siteId)" class="ops-link" :to="{ name: 'domain-detail', params: { domainId: service.entry.siteId } }">{{ service.entry.siteId }}</PluginLink><span v-else>{{ service.entry.siteId ?? '未登记' }}</span></dd></div>
           <div><dt>最近入口检查</dt><dd><span class="ops-chip" :data-tone="entryTone[service.entry.state]">{{ service.entry.label }}</span><span v-if="service.entry.checkedAt" class="subline font-mono">{{ service.entry.checkedAt }} UTC</span><span v-if="service.entry.note" class="subline">{{ service.entry.note }}</span></dd></div>
         </dl>
       </div>
@@ -65,7 +66,7 @@ const [DefineInstances, InstanceTable] = createReusableTemplate<{ service: Servi
             <tr v-for="instance in service.instances" :key="`${instance.hostId}/${instance.section}/${instance.target}`">
               <td><span class="font-medium">{{ instance.hostName }}</span><span class="subline font-mono">{{ instance.hostId }} · {{ instance.region }}</span></td>
               <td>
-                <RouterLink class="ops-link break-all font-mono" :to="{ name: 'host', params: { hostId: instance.hostId, section: instance.section }, query: { object: instance.target } }" :aria-label="`查看 ${instance.hostName} 的 ${instance.target}`">{{ instance.target }}</RouterLink>
+                <PluginLink :section="instance.section" class="ops-link break-all font-mono" :to="{ name: 'host', params: { hostId: instance.hostId, section: instance.section }, query: { object: instance.target } }" :aria-label="`查看 ${instance.hostName} 的 ${instance.target}`">{{ instance.target }}</PluginLink>
                 <span class="subline">{{ instance.section === 'services' ? 'systemd 单元' : 'Docker 容器' }}</span>
               </td>
               <td><span class="ops-chip" :data-tone="stateTone[instance.state]">{{ instance.label }}</span><span v-if="instance.note" class="subline">{{ instance.note }}</span></td>

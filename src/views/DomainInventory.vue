@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PluginLink from '@/components/PluginLink.vue'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { createReusableTemplate } from '@vueuse/core'
@@ -86,7 +87,7 @@ const [DefineDns, DnsObservation] = createReusableTemplate<{ row: DomainRow }>()
                   <td><span aria-hidden="true" class="mobile-label">TLS 剩余天数</span><span class="tabular-nums" :class="{ 'text-[var(--tone-warning)]': row.tlsDays !== null && row.tlsDays >= 0 && row.tlsDays <= 30, 'text-[var(--tone-fault)]': row.tlsDays !== null && row.tlsDays < 0 }">{{ daysLabel(row.tlsDays) }}</span></td>
                   <td><span aria-hidden="true" class="mobile-label">站点 HTTP</span><span class="ops-chip font-mono" :data-tone="httpTone(row.http)">{{ row.http ?? '未知' }}</span></td>
                   <td class="extra-col"><RouterLink v-for="service in row.services" :key="service.id" class="ops-link block text-xs" :to="{ name: 'service-detail', params: { serviceId: service.id } }">{{ service.name }}</RouterLink><span v-if="!row.services.length" class="subline">未关联</span></td>
-                  <td class="extra-col text-xs tabular-nums" :class="{ 'text-amber-300': row.registrationDays !== null && row.registrationDays <= 30 }">{{ daysLabel(row.registrationDays) }}</td>
+                  <td class="extra-col text-xs tabular-nums" :class="{ 'text-caution': row.registrationDays !== null && row.registrationDays <= 30 }">{{ daysLabel(row.registrationDays) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -155,7 +156,7 @@ const [DefineDns, DnsObservation] = createReusableTemplate<{ row: DomainRow }>()
             <h2 id="links-title" class="section-title">关联资源</h2>
             <dl class="facts">
               <div><dt>关联服务</dt><dd><ul v-if="domain.services.length" class="space-y-1"><li v-for="service in domain.services" :key="service.id"><RouterLink class="ops-link" :to="{ name: 'service-detail', params: { serviceId: service.id } }">{{ service.name }}</RouterLink></li></ul><span v-else>未关联服务</span></dd></div>
-              <div><dt>主机站点</dt><dd><ul v-if="domain.sites.length" class="space-y-1"><li v-for="site in domain.sites" :key="`${site.hostId}/${site.siteId}`"><RouterLink class="ops-link" :to="{ name: 'host', params: { hostId: site.hostId, section: 'sites' }, query: { object: site.siteId } }">{{ site.hostName }} / {{ site.siteId }}</RouterLink></li></ul><span v-else>未关联站点</span></dd></div>
+              <div><dt>主机站点</dt><dd><ul v-if="domain.sites.length" class="space-y-1"><li v-for="site in domain.sites" :key="`${site.hostId}/${site.siteId}`"><PluginLink plugin="websites" class="ops-link" :to="{ name: 'host', params: { hostId: site.hostId, section: 'sites' }, query: { object: site.siteId } }">{{ site.hostName }} / {{ site.siteId }}</PluginLink></li></ul><span v-else>未关联站点</span></dd></div>
             </dl>
           </section>
           <section v-if="domain.issues.length" class="ops-panel" aria-labelledby="issues-title"><h2 id="issues-title" class="section-title">需关注事项</h2><ul class="issues"><li v-for="issue in domain.issues" :key="issue">{{ issue }}</li></ul></section>

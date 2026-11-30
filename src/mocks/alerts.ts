@@ -1,3 +1,4 @@
+import { isEnabled, sectionEnabled } from '@/composables/usePlugins'
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { domainSnapshotDate, getDomainInventory } from './domains'
@@ -15,10 +16,11 @@ interface AlertRow {
 }
 
 export const activeAlerts = computed(() => {
-  const alerts: AlertRow[] = fleet.value.flatMap((host) => incidentsFor(host).map((issue) => ({
+  const alerts: AlertRow[] = fleet.value.flatMap((host) => incidentsFor(host).filter((issue) => sectionEnabled(issue.section)).map((issue) => ({
     ...issue, id: `${host.id}:${issue.section}`, resource: host.name,
     to: { name: 'host', params: { hostId: host.id, section: issue.section }, query: issue.section === 'sites' && host.id === webIncident.hostId ? { object: webIncident.domain } : {} },
   })))
+  if (!isEnabled('domains')) return alerts
   const expiringZones = new Set<string>()
   for (const domain of getDomainInventory()) {
     const to = { name: 'domain-detail', params: { domainId: domain.id } }

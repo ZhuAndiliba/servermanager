@@ -96,16 +96,15 @@ function disablePassword() {
 <template>
   <div v-if="section === 'network' || section === 'ssh'" class="min-w-0 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <p class="eyebrow font-mono text-xs">{{ section === 'network' ? 'ACCESS / NETWORK' : 'ACCESS / SSH' }}</p>
-      <Badge variant="outline" class="rounded-full border-cyan-500/25 bg-cyan-500/8 text-cyan-300">
+      <Badge variant="outline" class="rounded-full border-primary/25 bg-primary/8 text-primary">
         <span class="size-1.5 rounded-full bg-current" aria-hidden="true" /> 仅模拟 · 无真实连接
       </Badge>
     </div>
 
-    <div v-if="readOnly" class="flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/6 p-3 sm:p-4" role="status">
-      <PhWarningCircle class="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden="true" />
+    <div v-if="readOnly" class="flex items-start gap-3 rounded-xl border border-caution/20 bg-caution/6 p-3 sm:p-4" role="status">
+      <PhWarningCircle class="mt-0.5 size-4 shrink-0 text-caution" aria-hidden="true" />
       <div class="space-y-1">
-        <p class="text-sm font-medium text-amber-200">{{ snapshot ? '只读模拟快照' : '访问数据不可用' }}</p>
+        <p class="text-sm font-medium text-caution">{{ snapshot ? '只读模拟快照' : '访问数据不可用' }}</p>
         <p class="text-sm text-muted-foreground">
           {{ readOnlyReason }}{{ snapshot ? ' 下方为预设数据，不代表主机当前状态。' : ' 此主机暂无模拟访问快照。' }}
         </p>
@@ -129,7 +128,7 @@ function disablePassword() {
             <thead><tr><th scope="col">本地监听地址</th><th scope="col">协议</th><th scope="col">进程</th><th scope="col">绑定范围</th></tr></thead>
             <tbody>
               <tr v-for="listener in snapshot.listeners" :key="listener.port">
-                <td class="whitespace-nowrap font-mono text-cyan-200">{{ listener.address }}:{{ listener.port }}</td>
+                <td class="whitespace-nowrap font-mono text-primary">{{ listener.address }}:{{ listener.port }}</td>
                 <td class="font-mono text-muted-foreground">TCP</td>
                 <td class="font-mono">{{ listener.process }}</td>
                 <td class="whitespace-nowrap text-muted-foreground">{{ listener.bind }}</td>
@@ -148,7 +147,7 @@ function disablePassword() {
             <h3 id="access-ufw-title" class="text-sm font-semibold text-card-foreground">防火墙 · UFW</h3>
             <p class="mt-1 text-xs leading-relaxed text-muted-foreground">默认拒绝入站、允许出站。以下列出入站放行例外，不用于判断外部是否可达。</p>
           </div>
-          <Badge variant="outline" class="rounded-full border-emerald-400/20 bg-emerald-400/8 text-emerald-300">模拟启用</Badge>
+          <Badge variant="outline" class="rounded-full border-healthy/20 bg-healthy/8 text-healthy">模拟启用</Badge>
         </header>
         <div class="overflow-x-auto">
           <table class="ops-table w-full min-w-[32rem]" aria-labelledby="access-ufw-title">
@@ -156,10 +155,10 @@ function disablePassword() {
             <tbody>
               <tr v-for="rule in snapshot.rules" :key="rule.id">
                 <td class="whitespace-nowrap font-medium">{{ rule.label }}</td>
-                <td class="whitespace-nowrap font-mono text-cyan-200">{{ rule.port }}/TCP</td>
+                <td class="whitespace-nowrap font-mono text-primary">{{ rule.port }}/TCP</td>
                 <td class="whitespace-nowrap font-mono text-muted-foreground">{{ rule.source }}</td>
                 <td class="text-right">
-                  <Badge v-if="rule.protected" variant="outline" class="rounded-full border-cyan-500/25 bg-cyan-500/8 text-cyan-300" title="不可移除 SSH 管理规则">
+                  <Badge v-if="rule.protected" variant="outline" class="rounded-full border-primary/25 bg-primary/8 text-primary" title="不可移除 SSH 管理规则">
                     <PhLockKey aria-hidden="true" /> 受保护
                   </Badge>
                   <Button v-else type="button" variant="ghost" size="sm" class="rounded-lg text-muted-foreground" :disabled="readOnly"
@@ -203,10 +202,10 @@ function disablePassword() {
             <thead><tr><th scope="col">目标端点</th><th scope="col">观察点</th><th scope="col">模拟结果</th></tr></thead>
             <tbody>
               <tr v-for="probe in snapshot.probes" :key="probe.id">
-                <td class="font-mono text-cyan-200">{{ probe.endpoint }}</td>
+                <td class="font-mono text-primary">{{ probe.endpoint }}</td>
                 <td class="whitespace-nowrap text-muted-foreground">{{ probe.vantage }}</td>
                 <td>
-                  <Badge variant="outline" class="rounded-full" :class="probe.reachable ? 'border-emerald-400/20 bg-emerald-400/8 text-emerald-300' : 'border-amber-400/20 bg-amber-400/8 text-amber-300'">
+                  <Badge variant="outline" class="rounded-full" :class="probe.reachable ? 'border-healthy/20 bg-healthy/8 text-healthy' : 'border-caution/20 bg-caution/8 text-caution'">
                     <span class="size-1.5 rounded-full bg-current" aria-hidden="true" /> {{ probe.reachable ? '可达' : '超时' }}
                   </Badge>
                 </td>
@@ -230,18 +229,18 @@ function disablePassword() {
             <h3 id="access-auth-title" class="text-sm font-semibold text-card-foreground">SSH 登录策略</h3>
             <p class="mt-1 text-xs leading-relaxed text-muted-foreground">下方是主机的模拟认证配置，不代表管理连接状态。</p>
           </div>
-          <Badge variant="outline" class="rounded-full border-emerald-400/20 bg-emerald-400/8 text-emerald-300">公钥认证启用</Badge>
+          <Badge variant="outline" class="rounded-full border-healthy/20 bg-healthy/8 text-healthy">公钥认证启用</Badge>
         </header>
         <div class="flex flex-wrap items-start justify-between gap-3 p-4 sm:px-5">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <p class="text-sm font-medium">密码登录</p>
-              <Badge variant="outline" class="rounded-full" :class="snapshot.passwordEnabled ? 'border-amber-400/20 bg-amber-400/8 text-amber-300' : 'border-emerald-400/20 bg-emerald-400/8 text-emerald-300'">
+              <Badge variant="outline" class="rounded-full" :class="snapshot.passwordEnabled ? 'border-caution/20 bg-caution/8 text-caution' : 'border-healthy/20 bg-healthy/8 text-healthy'">
                 {{ snapshot.passwordEnabled ? '已启用' : '已关闭' }}
               </Badge>
             </div>
             <p v-if="!snapshot.passwordEnabled" class="mt-2 text-xs leading-relaxed text-muted-foreground">当前模拟策略仅允许公钥认证。</p>
-            <p v-else-if="replacement" id="access-password-help" class="mt-2 inline-flex items-center gap-1.5 text-xs leading-relaxed text-emerald-300">
+            <p v-else-if="replacement" id="access-password-help" class="mt-2 inline-flex items-center gap-1.5 text-xs leading-relaxed text-healthy">
               <PhCheckCircle class="size-3.5 shrink-0" aria-hidden="true" /> 「{{ replacement.label }}」已通过模拟验证，可以关闭密码登录。
             </p>
             <p v-else id="access-password-help" class="mt-2 text-xs leading-relaxed text-muted-foreground">关闭前，请添加「运维轮换样例」，再对该公钥执行模拟验证。</p>
@@ -266,7 +265,7 @@ function disablePassword() {
         <dl class="grid divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div v-for="user in sshUsers" :key="user.name" class="px-4 py-3 sm:px-5">
             <dt class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-sm font-medium text-cyan-200">{{ user.name }}</span>
+              <span class="font-mono text-sm font-medium text-primary">{{ user.name }}</span>
               <Badge variant="secondary" class="rounded-full">{{ user.role }}</Badge>
             </dt>
             <dd class="mt-1 text-xs text-muted-foreground">{{ user.use }}</dd>
@@ -292,17 +291,17 @@ function disablePassword() {
               <tr v-for="key in snapshot.keys" :key="key.id">
                 <td>
                   <p class="font-medium">{{ key.label }}</p>
-                  <p class="mt-0.5 font-mono text-xs break-all text-cyan-200">{{ key.fingerprint }}</p>
+                  <p class="mt-0.5 font-mono text-xs break-all text-primary">{{ key.fingerprint }}</p>
                 </td>
                 <td class="font-mono text-muted-foreground">{{ key.user }}</td>
                 <td>
-                  <Badge variant="outline" class="rounded-full" :class="key.verified ? 'border-emerald-400/20 bg-emerald-400/8 text-emerald-300' : 'border-amber-400/20 bg-amber-400/8 text-amber-300'">
+                  <Badge variant="outline" class="rounded-full" :class="key.verified ? 'border-healthy/20 bg-healthy/8 text-healthy' : 'border-caution/20 bg-caution/8 text-caution'">
                     {{ key.verified ? '已验证' : '待验证' }}
                   </Badge>
                 </td>
                 <td class="text-right">
                   <div class="flex flex-wrap items-center justify-end gap-1">
-                    <Badge v-if="isProtectedKey(snapshot, key)" variant="outline" class="rounded-full border-cyan-500/25 bg-cyan-500/8 text-cyan-300" title="唯一已验证的管理公钥">
+                    <Badge v-if="isProtectedKey(snapshot, key)" variant="outline" class="rounded-full border-primary/25 bg-primary/8 text-primary" title="唯一已验证的管理公钥">
                       <PhLockKey aria-hidden="true" /> 受保护
                     </Badge>
                     <template v-else>

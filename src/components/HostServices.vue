@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PluginLink from '@/components/PluginLink.vue'
 import { computed } from 'vue'
 import { PhArrowUpRight } from '@phosphor-icons/vue'
 import { projectsOnHost } from '@/mocks/projects'
@@ -21,8 +22,8 @@ const projects = computed(() => projectsOnHost(props.host.id))
         <div class="min-w-0 space-y-1">
           <div v-for="instance in service.instances" :key="`${instance.section}:${instance.target}`" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             <span class="w-14 text-muted-foreground">{{ instance.section === 'docker' ? 'Docker' : 'systemd' }}</span>
-            <RouterLink class="inline-flex min-w-0 items-center gap-1 break-all font-mono hover:text-primary" :to="{ name: 'host', params: { hostId: host.id, section: instance.section }, query: { object: instance.target } }">{{ instance.target }} <PhArrowUpRight class="shrink-0" aria-hidden="true" /></RouterLink>
-            <span class="ml-auto" :class="instance.state === 'stopped' ? 'text-amber-300' : 'text-muted-foreground'" :title="instance.note">{{ instance.label }}</span>
+            <PluginLink :section="instance.section" class="inline-flex min-w-0 items-center gap-1 break-all font-mono hover:text-primary" :to="{ name: 'host', params: { hostId: host.id, section: instance.section }, query: { object: instance.target } }">{{ instance.target }} <PhArrowUpRight class="shrink-0" aria-hidden="true" /></PluginLink>
+            <span class="ml-auto" :class="instance.state === 'stopped' ? 'text-caution' : 'text-muted-foreground'" :title="instance.note">{{ instance.label }}</span>
           </div>
         </div>
       </div>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { PhArrowRight, PhBroadcast, PhCheckCircle, PhClock, PhHardDrive, PhWarningCircle, PhWifiX } from '@phosphor-icons/vue'
+import { PhArrowRight, PhBroadcast, PhCheckCircle, PhClock, PhCube, PhHardDrive, PhWarningCircle, PhWifiX } from '@phosphor-icons/vue'
 import HostServices from '@/components/HostServices.vue'
 import ChatLaunch from '@/components/ChatLaunch.vue'
 import ResourceMeter from '@/components/ResourceMeter.vue'
+import { dockerSummary } from '@/components/ServerSummaryCard.vue'
+import { isEnabled, sectionEnabled } from '@/composables/usePlugins'
 import TrendChart from '@/components/TrendChart.vue'
 import { Button } from '@/components/ui/button'
 import { useDemoOperations } from '@/composables/useDemoOperations'
@@ -19,11 +21,13 @@ import { siteHealthy } from '@/mocks/workloads'
 const props = defineProps<{ host: Host; section: Section }>()
 const emit = defineEmits<{ navigate: [section: Section] }>()
 const { records } = useDemoOperations()
-const incident = computed(() => incidentsFor(props.host)[0])
+const monitoring = computed(() => isEnabled('monitoring'))
+const summary = computed(() => dockerSummary(props.host))
+const incident = computed(() => incidentsFor(props.host).find((item) => sectionEnabled(item.section)))
 const currentTitle = computed(() => sections.flatMap((group) => group.items).find((item) => item.id === props.section)?.label)
 const workloadPage = computed(() => ['services', 'docker', 'sites'].includes(props.section))
 const hostRecords = computed(() => records.value.filter((record) => record.hostId === props.host.id))
-const showRecovered = computed(() => props.host.id === webIncident.hostId && siteHealthy(props.host.id))
+const showRecovered = computed(() => sectionEnabled('sites') && props.host.id === webIncident.hostId && siteHealthy(props.host.id))
 const hours = ref<WindowHours>(1)
 const timeWindows: WindowHours[] = [1, 6, 24]
 const volumes = computed(() => getVolumes(props.host))
@@ -45,8 +49,8 @@ const metricTrends = computed(() => {
 })
 
 const descriptions: Record<Section, string> = {
-  overview: '按项目查看本机的服务与实例，或对照下方资源趋势排查异常。',
-  events: '区分探针状态、服务异常和复检恢复。',
+  overview: '查看这台主机的部署项目与当前状态。',
+  events: '查看主机心跳与最近事件。',
   disks: '按挂载点查看容量、inode 和使用趋势。',
   services: '查看 systemd 单元的运行状态、开机启用和日志。',
   docker: '查看容器状态、端口映射和退出日志。',
@@ -68,17 +72,17 @@ const descriptions: Record<Section, string> = {
         <span class="ops-chip" :data-tone="host.heartbeat === 'fresh' ? 'good' : 'fault'"><PhBroadcast v-if="host.heartbeat === 'fresh'" aria-hidden="true" /><PhWifiX v-else aria-hidden="true" /> {{ heartbeatLabels[host.heartbeat] }}</span>
         <span class="ops-chip" :data-tone="host.ssh === 'failed' ? 'warning' : undefined">{{ sshLabels[host.ssh] }}</span>
         <span class="text-subtle inline-flex items-center gap-1 font-mono"><PhClock aria-hidden="true" /> {{ host.observedAt }} UTC</span>
-        <ChatLaunch label="询问此主机" />
+        <ChatLaunch v-if="isEnabled('chat')" label="询问此主机" />
       </div>
     </header>
 
-    <section class="mt-3 min-w-0 space-y-3" aria-labelledby="section-title">
+    <section v-if="sectionEnabled(section)" class="mt-3 min-w-0 space-y-3" aria-labelledby="section-title">
       <div v-if="!workloadPage" class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="section-title" class="text-xl font-semibold tracking-tight sm:text-2xl">{{ currentTitle }}</h2>
           <p class="mt-1 text-sm text-muted-foreground">{{ descriptions[section] }}</p>
         </div>
-        <div v-if="(section === 'overview' || section === 'disks') && host.metrics" class="flex gap-0.5 rounded-lg border bg-card p-0.5" aria-label="采样时间范围">
+        <div v-if="monitoring && host.metrics && (section === 'overview' || section === 'disks')" class="flex gap-0.5 rounded-lg border bg-card p-0.5" aria-label="采样时间范围">
           <Button v-for="item in timeWindows" :key="item" :variant="hours === item ? 'secondary' : 'ghost'" size="sm" :aria-pressed="hours === item" @click="hours = item">{{ item }} 小时</Button>
         </div>
       </div>
@@ -88,11 +92,15 @@ const descriptions: Record<Section, string> = {
           <span class="ops-chip shrink-0" :data-tone="incident.tone"><PhWarningCircle aria-hidden="true" /> {{ incident.label }}</span>
           <span class="text-sm text-muted-foreground">{{ incident.detail }}</span><PhArrowRight class="ml-auto shrink-0 text-primary" aria-hidden="true" />
         </button>
+        <RouterLink v-if="isEnabled('docker')" class="ops-panel flex flex-wrap items-center gap-2 px-3.5 py-3 text-sm hover:bg-accent focus-visible:bg-accent" :to="{ name: 'host', params: { hostId: host.id, section: 'docker' } }">
+          <PhCube class="shrink-0" :size="18" aria-hidden="true" /><span class="font-medium">Docker</span>
+          <span class="text-muted-foreground tabular-nums">{{ summary }}</span><PhArrowRight class="ml-auto shrink-0 text-primary" aria-hidden="true" />
+        </RouterLink>
         <HostServices :host="host" />
-        <div v-if="metricTrends.length" class="grid gap-3 xl:grid-cols-2">
+        <div v-if="monitoring && metricTrends.length" class="grid gap-3 xl:grid-cols-2">
           <TrendChart v-for="item in metricTrends" :key="item.label" v-bind="item" />
         </div>
-        <div v-else class="ops-panel p-5 text-sm text-muted-foreground">没有新的资源采样，最后上报为 {{ host.observedAt }} UTC。未将缺失采样计作零。</div>
+        <div v-else-if="monitoring" class="ops-panel p-5 text-sm text-muted-foreground">没有新的资源采样，最后上报为 {{ host.observedAt }} UTC。未将缺失采样计作零。</div>
       </template>
 
       <template v-else-if="section === 'disks'">
@@ -124,13 +132,13 @@ const descriptions: Record<Section, string> = {
       </template>
 
       <template v-else-if="section === 'events'">
-        <ol class="ops-panel divide-y" aria-label="监控事件">
+        <ol class="ops-panel divide-y" aria-label="主机事件">
           <li v-if="incident" class="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
             <div><p class="ops-chip" :data-tone="incident.tone"><PhWarningCircle aria-hidden="true" /> {{ incident.label }}</p><p class="mt-2 text-sm text-muted-foreground">{{ incident.detail }}</p></div>
             <div class="flex flex-wrap items-center gap-3"><span class="text-subtle font-mono text-xs">{{ incident.time }} UTC</span><Button v-if="incident.section !== 'events'" variant="outline" size="sm" @click="emit('navigate', incident.section)">打开对象 <PhArrowRight aria-hidden="true" /></Button></div>
           </li>
           <li v-if="showRecovered" class="p-4 sm:p-5"><p class="ops-chip" data-tone="good"><PhCheckCircle aria-hidden="true" /> 站点复检通过</p><p class="mt-2 text-sm text-muted-foreground">{{ webIncident.domain }} 当前样例返回 HTTP 200。</p></li>
-          <li class="p-4 text-sm sm:p-5"><p class="font-medium">收到探针采样</p><p class="text-subtle mt-1 font-mono text-xs">{{ host.observedAt }} UTC</p></li>
+          <li class="p-4 text-sm sm:p-5"><p class="font-medium">最近一次探针心跳</p><p class="text-subtle mt-1 font-mono text-xs">{{ host.observedAt }} UTC</p></li>
         </ol>
       </template>
 
@@ -143,7 +151,7 @@ const descriptions: Record<Section, string> = {
               <tbody><tr v-for="record in hostRecords.filter((item) => filterRecord === 'all' || item.ok === (filterRecord === 'ok'))" :key="record.id"><td class="whitespace-nowrap font-mono text-xs">{{ record.id }} · {{ record.time }}</td><td>{{ record.label }}<span class="mt-1 block text-xs text-muted-foreground">{{ record.target }}</span></td><td><span class="ops-chip" :data-tone="record.ok ? 'good' : 'fault'">{{ record.ok ? '成功' : '失败' }}</span><p class="mt-1 text-xs text-muted-foreground">{{ record.result }}</p></td></tr></tbody>
             </table>
           </div>
-          <div v-else class="p-8 text-center text-sm text-muted-foreground"><p>该节点尚无模拟操作记录。确认的变更会出现在这里。</p><Button class="mt-3" variant="outline" @click="emit('navigate', 'services')">查看系统服务</Button></div>
+          <div v-else class="p-8 text-center text-sm text-muted-foreground"><p>该节点尚无模拟操作记录。确认的变更会出现在这里。</p><Button v-if="sectionEnabled('services')" class="mt-3" variant="outline" @click="emit('navigate', 'services')">查看系统服务</Button></div>
           <p v-if="hostRecords.length && filterRecord !== 'all' && !hostRecords.some((item) => item.ok === (filterRecord === 'ok'))" class="p-4 text-sm text-muted-foreground">没有匹配的记录。</p>
         </div>
       </template>
